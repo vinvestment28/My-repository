@@ -1,1 +1,22 @@
-.github/workflows/daily.yml
+name: Daily metal prices
+on:
+  schedule:
+    - cron: "17 14 * * 1-5"   # 19:47 IST, Monday to Friday
+  workflow_dispatch:          # "Run workflow" button for testing
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.3 beautifulsoup4==4.12.3
+      - run: python metals.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          METALCHARTS_KEY: ${{ secrets.METALCHARTS_KEY }}
+          METALPRICE_KEY: ${{ secrets.METALPRICE_KEY }}
